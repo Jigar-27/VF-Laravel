@@ -34,6 +34,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Remove .gitignore for FTP (Allows vendor/ to upload)
+        run: rm -f .gitignore
+
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
