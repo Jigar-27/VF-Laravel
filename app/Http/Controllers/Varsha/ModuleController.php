@@ -50,6 +50,26 @@ class ModuleController extends Controller
             ->with('status', 'User deleted successfully.');
     }
 
+    public function updatePassword(Request $request, string $module, int $userId): RedirectResponse
+    {
+        abort_unless($this->isAdmin($request), 403);
+
+        $moduleConfig = $this->moduleOrFail($module);
+        $user = $this->moduleUserOrFail($userId, $moduleConfig);
+
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:3'],
+        ]);
+
+        DB::table('user')
+            ->where('u_id', $user->u_id)
+            ->update(['password' => $validated['password']]);
+
+        return redirect()
+            ->route('varsha.modules.users', ['module' => $module])
+            ->with('status', "Password for {$user->name} updated successfully.");
+    }
+
     public function records(Request $request, string $module, int $userId): View
     {
         $moduleConfig = $this->moduleOrFail($module);

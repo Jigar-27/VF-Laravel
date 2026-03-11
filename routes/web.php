@@ -32,6 +32,9 @@ Route::prefix('varsha')->name('varsha.')->group(function (): void {
         Route::delete('/{module}/users/{userId}', [ModuleController::class, 'deleteUser'])
             ->middleware('varsha.role:1,6')
             ->name('modules.users.delete');
+        Route::put('/{module}/users/{userId}/password', [ModuleController::class, 'updatePassword'])
+            ->middleware('varsha.role:1,6')
+            ->name('modules.users.password');
 
         Route::get('/{module}/users/{userId}/records', [ModuleController::class, 'records'])->name('modules.records');
         Route::post('/{module}/users/{userId}/records', [ModuleController::class, 'storeRecord'])->name('modules.records.store');
