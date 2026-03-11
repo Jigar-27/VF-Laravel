@@ -42,7 +42,6 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
           server-dir: /htdocs/ # InfinityFree web root folder
-          # Exclude files/folders that don't need to be uploaded to production
           exclude: |
             **/.git*
             **/.git*/**
@@ -56,7 +55,15 @@ jobs:
             package-lock.json
             vite.config.js
             postcss.config.js
+            .env
             .env.example
             README.md
             phpunit.xml
             **/*.md
+            storage/logs/**
+            storage/framework/cache/**
+            storage/framework/sessions/**
+            storage/framework/testing/**
+            storage/framework/views/**
+            storage/app/**
+            bootstrap/cache/**
