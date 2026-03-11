@@ -12,7 +12,10 @@
                         <i class="bx bx-stats bx-sm"></i>
                     </div>
                     <div>
-                        <h5 class="mb-0">Business Overview</h5>
+                        <h5 class="mb-0">
+                            Business Overview 
+                            <span class="badge bg-danger ms-2" style="font-size: 0.9em;">🔥 JIGAR</span>
+                        </h5>
                         <small class="text-muted">Financial summary & analytics</small>
                     </div>
                 </div>
