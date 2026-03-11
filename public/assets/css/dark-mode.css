@@ -1,0 +1,58 @@
+/* Dark Mode Overrides */
+[data-bs-theme="dark"] body {
+    background-color: #232333;
+    color: #a1b0cb;
+}
+[data-bs-theme="dark"] .bg-menu-theme,
+[data-bs-theme="dark"] .bg-navbar-theme,
+[data-bs-theme="dark"] .card {
+    background-color: #2b2c40 !important;
+    color: #a1b0cb;
+}
+[data-bs-theme="dark"] .menu-inner .menu-item .menu-link {
+    color: #a1b0cb;
+}
+[data-bs-theme="dark"] .menu-inner .menu-item.active > .menu-link {
+    color: #fff;
+    background-color: rgba(105, 108, 255, 0.16) !important;
+}
+[data-bs-theme="dark"] .text-muted {
+    color: #79839e !important;
+}
+[data-bs-theme="dark"] .form-control {
+    background-color: #2b2c40;
+    color: #a1b0cb;
+    border-color: #434968;
+}
+[data-bs-theme="dark"] .form-control:focus {
+    background-color: #2b2c40;
+    color: #a1b0cb;
+    border-color: #696cff;
+}
+[data-bs-theme="dark"] .table {
+    color: #a1b0cb;
+    border-color: #434968;
+}
+[data-bs-theme="dark"] .table > :not(caption) > * > * {
+    background-color: #2b2c40;
+    color: #a1b0cb;
+    border-bottom-color: #434968;
+}
+[data-bs-theme="dark"] .dropdown-menu {
+    background-color: #2b2c40;
+    border-color: #434968;
+}
+[data-bs-theme="dark"] .dropdown-item {
+    color: #a1b0cb;
+}
+[data-bs-theme="dark"] .dropdown-item:hover {
+    background-color: rgba(105, 108, 255, 0.08);
+    color: #696cff;
+}
+/* Ensure dark borders inside tables and panels */
+[data-bs-theme="dark"] table th,
+[data-bs-theme="dark"] table td,
+[data-bs-theme="dark"] .card-header,
+[data-bs-theme="dark"] .card-footer {
+    border-color: #434968 !important;
+}
