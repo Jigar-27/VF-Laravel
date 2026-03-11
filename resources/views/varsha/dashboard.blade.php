@@ -218,6 +218,22 @@
     </div>
 </div>
 
+<!-- Financial Trends Chart -->
+<div class="row mt-4">
+    <div class="col-12 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between pb-0">
+                <div class="card-title mb-0">
+                    <h5 class="m-0 me-2">Monthly Cash Flow (Last 6 Months)</h5>
+                </div>
+            </div>
+            <div class="card-body mt-4">
+                <canvas id="financialTrendsChart" style="max-height: 350px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -296,6 +312,52 @@
                 },
                 plugins: {
                     legend: { display: false }
+                }
+            }
+        });
+
+        // Financial Trends Data
+        const monthlyFinancials = {!! json_encode($monthlyFinancials) !!};
+        const monthKeys = Object.keys(monthlyFinancials);
+        const monthLabels = monthKeys.map(key => {
+            const date = new Date(key + '-01');
+            return date.toLocaleString('default', { month: 'short', year: 'numeric' });
+        });
+        const incomeData = monthKeys.map(key => monthlyFinancials[key].income);
+        const expenseData = monthKeys.map(key => monthlyFinancials[key].expense);
+
+        const ctxTrends = document.getElementById('financialTrendsChart').getContext('2d');
+        new Chart(ctxTrends, {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        label: 'Income (Paid)',
+                        data: incomeData,
+                        backgroundColor: 'rgba(113, 221, 55, 0.85)',
+                        borderColor: '#71dd37',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Expense (Paid)',
+                        data: expenseData,
+                        backgroundColor: 'rgba(255, 62, 29, 0.85)',
+                        borderColor: '#ff3e1d',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                },
+                plugins: {
+                    legend: { position: 'top' }
                 }
             }
         });

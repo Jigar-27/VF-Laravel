@@ -228,6 +228,9 @@
                                                 <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#moreModal{{ $record->id }}">
                                                     More
                                                 </button>
+                                                <a href="{{ route('varsha.modules.records.pdf', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}" class="btn btn-sm btn-outline-secondary">
+                                                    Receipt
+                                                </a>
                                                 @if ($isAdmin)
                                                     <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ $record->id }}">
                                                         Edit

@@ -27,6 +27,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
 
       - name: Install NPM Dependencies and Build Assets
         run: |
@@ -47,6 +48,14 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/tests/**
+            .github/**
+            artisan
+            composer.json
+            composer.lock
+            package.json
+            package-lock.json
+            vite.config.js
+            postcss.config.js
             .env.example
             README.md
             phpunit.xml

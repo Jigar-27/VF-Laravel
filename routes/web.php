@@ -58,6 +58,8 @@ Route::prefix('varsha')->name('varsha.')->group(function (): void {
 
         Route::get('/{module}/users/{userId}/records/print', [ModuleController::class, 'printRecords'])
             ->name('modules.records.print');
+
+        Route::get('/{module}/users/{userId}/records/{recordId}/pdf', [ModuleController::class, 'downloadReceipt'])
+            ->name('modules.records.pdf');
     });
 });
-

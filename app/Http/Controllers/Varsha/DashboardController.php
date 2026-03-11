@@ -54,6 +54,13 @@ class DashboardController extends Controller
             $endDate = now()->endOfDay()->toDateString();
         }
 
+        $sixMonthsAgo = now()->subMonths(5)->startOfMonth()->toDateString();
+        $monthlyFinancials = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->subMonths($i)->format('Y-m');
+            $monthlyFinancials[$month] = ['income' => 0, 'expense' => 0];
+        }
+
         foreach ($modules as $key => $module) {
             $recordCounts[$key] = DB::table($module['record_table'])->count();
             
@@ -62,7 +69,24 @@ class DashboardController extends Controller
             
             // Base queries for this module
             $pendingQuery = DB::table($module['record_table'])->where('status', '!=', 'Paid');
-            $paidQuery = DB::table($module['record_table'])->where('status', '==', 'Paid');
+            $paidQuery = DB::table($module['record_table'])->where('status', '=', 'Paid');
+
+            $recentPaid = DB::table($module['record_table'])
+                ->where('status', '=', 'Paid')
+                ->where('date', '>=', $sixMonthsAgo)
+                ->get(['date', $amountField]);
+
+            foreach ($recentPaid as $rec) {
+                if (!$rec->date) continue;
+                $month = date('Y-m', strtotime($rec->date));
+                if (isset($monthlyFinancials[$month])) {
+                    if ($key === 'customer') {
+                        $monthlyFinancials[$month]['income'] += (float)$rec->$amountField;
+                    } else {
+                        $monthlyFinancials[$month]['expense'] += (float)$rec->$amountField;
+                    }
+                }
+            }
 
             // Apply date filters to both
             foreach ([$pendingQuery, $paidQuery] as $q) {
@@ -94,6 +118,7 @@ class DashboardController extends Controller
             'modules' => $modules,
             'financials' => $financials,
             'filters' => $filters,
+            'monthlyFinancials' => $monthlyFinancials,
         ]);
     }
 }

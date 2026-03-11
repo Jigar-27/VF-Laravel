@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ModuleController extends Controller
 {
@@ -539,5 +540,28 @@ class ModuleController extends Controller
         return redirect()
             ->route('varsha.modules.records', ['module' => $module, 'userId' => $userId])
             ->with('status', "Successfully updated {$updatedCount} records to {$validated['new_status']}.");
+    }
+
+    public function downloadReceipt(Request $request, string $module, int $userId, int $recordId)
+    {
+        $moduleConfig = $this->moduleOrFail($module);
+        $this->authorizeModule($request, $moduleConfig);
+        $moduleUser = $this->moduleUserOrFail($userId, $moduleConfig);
+
+        $record = DB::table($moduleConfig['record_table'])
+            ->where('id', $recordId)
+            ->where('u_id', $moduleUser->u_id)
+            ->first();
+
+        abort_unless($record, 404);
+
+        $pdf = Pdf::loadView('varsha.modules.receipt_pdf', [
+            'moduleKey' => $module,
+            'moduleConfig' => $moduleConfig,
+            'moduleUser' => $moduleUser,
+            'record' => $record,
+        ]);
+
+        return $pdf->download("Receipt_{$module}_{$recordId}.pdf");
     }
 }
