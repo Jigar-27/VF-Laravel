@@ -14,7 +14,7 @@ class SetLocale
 
         $locale = session('locale', config('app.locale'));
 
-        if (!in_array($locale, $availableLocales)) {
+        if (! in_array($locale, $availableLocales)) {
             $locale = config('app.locale');
         }
 

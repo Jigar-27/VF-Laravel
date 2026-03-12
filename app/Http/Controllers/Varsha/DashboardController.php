@@ -30,27 +30,27 @@ class DashboardController extends Controller
             ->pluck('total', 'role');
 
         $modules = config('varsha.modules', []);
-        
+
         $filters = $request->validate([
-            'period'     => ['nullable', 'string', 'in:1,2,3,6,12'],
+            'period' => ['nullable', 'string', 'in:1,2,3,6,12'],
             'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date'],
         ]);
 
         $recordCounts = [];
         $financials = [
             'income_pending' => 0,
-            'income_paid'    => 0,
+            'income_paid' => 0,
             'expense_pending' => 0,
-            'expense_paid'    => 0,
+            'expense_paid' => 0,
         ];
 
         // Determine date range
         $startDate = $filters['start_date'] ?? null;
         $endDate = $filters['end_date'] ?? null;
 
-        if (!empty($filters['period'])) {
-            $startDate = now()->subMonths((int)$filters['period'])->startOfDay()->toDateString();
+        if (! empty($filters['period'])) {
+            $startDate = now()->subMonths((int) $filters['period'])->startOfDay()->toDateString();
             $endDate = now()->endOfDay()->toDateString();
         }
 
@@ -63,10 +63,10 @@ class DashboardController extends Controller
 
         foreach ($modules as $key => $module) {
             $recordCounts[$key] = DB::table($module['record_table'])->count();
-            
+
             // Financial Summary
             $amountField = ($key === 'employee') ? 'salary' : 'price';
-            
+
             // Base queries for this module
             $pendingQuery = DB::table($module['record_table'])->where('status', '!=', 'Paid');
             $paidQuery = DB::table($module['record_table'])->where('status', '=', 'Paid');
@@ -77,13 +77,15 @@ class DashboardController extends Controller
                 ->get(['date', $amountField]);
 
             foreach ($recentPaid as $rec) {
-                if (!$rec->date) continue;
+                if (! $rec->date) {
+                    continue;
+                }
                 $month = date('Y-m', strtotime($rec->date));
                 if (isset($monthlyFinancials[$month])) {
                     if ($key === 'customer') {
-                        $monthlyFinancials[$month]['income'] += (float)$rec->$amountField;
+                        $monthlyFinancials[$month]['income'] += (float) $rec->$amountField;
                     } else {
-                        $monthlyFinancials[$month]['expense'] += (float)$rec->$amountField;
+                        $monthlyFinancials[$month]['expense'] += (float) $rec->$amountField;
                     }
                 }
             }

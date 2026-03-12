@@ -22,7 +22,7 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'name'     => ['required', 'string'],
+            'name' => ['required', 'string'],
             'password' => ['required'],
         ]);
 
@@ -40,9 +40,9 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put([
             'varsha_logged_in' => true,
-            'varsha_user_id'   => (int) $user->u_id,
-            'varsha_role'      => (int) $user->role,
-            'varsha_name'      => $user->name,
+            'varsha_user_id' => (int) $user->u_id,
+            'varsha_role' => (int) $user->role,
+            'varsha_name' => $user->name,
         ]);
 
         return redirect()->intended(route('varsha.dashboard'));

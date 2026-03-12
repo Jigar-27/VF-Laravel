@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Varsha;
 
 use App\Http\Controllers\Controller;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class ModuleController extends Controller
 {
@@ -79,8 +79,8 @@ class ModuleController extends Controller
 
         $filters = $request->validate([
             'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
-            'status'     => ['nullable', 'string', 'max:100'],
+            'end_date' => ['nullable', 'date'],
+            'status' => ['nullable', 'string', 'max:100'],
         ]);
 
         $recordsQuery = DB::table($moduleConfig['record_table'])
@@ -103,7 +103,7 @@ class ModuleController extends Controller
 
         if ($moduleConfig['has_images'] ?? false) {
             $recordIds = $records->pluck('id')->toArray();
-            if (!empty($recordIds)) {
+            if (! empty($recordIds)) {
                 $images = DB::table('record_images')
                     ->where('module', $module)
                     ->whereIn('record_id', $recordIds)
@@ -122,18 +122,18 @@ class ModuleController extends Controller
 
         $totalPayable = 0;
         $amountField = ($module === 'employee') ? 'salary' : 'price';
-        
+
         $totalPayable = (clone $recordsQuery)
             ->where('status', '!=', 'Paid')
             ->sum($amountField);
 
         return view('varsha.modules.records', [
-            'moduleKey'    => $module,
+            'moduleKey' => $module,
             'moduleConfig' => $moduleConfig,
-            'moduleUser'   => $moduleUser,
-            'records'      => $records,
-            'isAdmin'      => $this->isAdmin($request),
-            'filters'      => $filters,
+            'moduleUser' => $moduleUser,
+            'records' => $records,
+            'isAdmin' => $this->isAdmin($request),
+            'filters' => $filters,
             'totalPayable' => $totalPayable,
         ]);
     }
@@ -147,8 +147,8 @@ class ModuleController extends Controller
 
         $filters = $request->validate([
             'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
-            'status'     => ['nullable', 'string', 'max:100'],
+            'end_date' => ['nullable', 'date'],
+            'status' => ['nullable', 'string', 'max:100'],
         ]);
 
         $recordsQuery = DB::table($moduleConfig['record_table'])
@@ -175,11 +175,11 @@ class ModuleController extends Controller
             ->sum($amountField);
 
         return view('varsha.modules.print', [
-            'moduleKey'    => $module,
+            'moduleKey' => $module,
             'moduleConfig' => $moduleConfig,
-            'moduleUser'   => $moduleUser,
-            'records'      => $records,
-            'filters'      => $filters,
+            'moduleUser' => $moduleUser,
+            'records' => $records,
+            'filters' => $filters,
             'totalPayable' => $totalPayable,
         ]);
     }
@@ -196,7 +196,9 @@ class ModuleController extends Controller
         $rules = [];
         foreach ($moduleConfig['fields'] as $field) {
             // Status is auto-set to Pending on creation — skip it here
-            if ($field['name'] === 'status') continue;
+            if ($field['name'] === 'status') {
+                continue;
+            }
             $rules[$field['name']] = $this->rulesForFieldType($field['type']);
         }
         if ($moduleConfig['has_images'] ?? false) {
@@ -208,26 +210,28 @@ class ModuleController extends Controller
         $images = $payload['base64_images'] ?? [];
         unset($payload['base64_images']);
 
-        $payload['u_id']    = $moduleUser->u_id;
-        $payload['status']  = 'Pending';   // always start as Pending
+        $payload['u_id'] = $moduleUser->u_id;
+        $payload['status'] = 'Pending';   // always start as Pending
 
         $recordId = DB::table($moduleConfig['record_table'])->insertGetId($payload);
 
-        if (!empty($images)) {
+        if (! empty($images)) {
             $imageInserts = [];
             foreach ($images as $imgData) {
-                if (empty($imgData)) continue;
+                if (empty($imgData)) {
+                    continue;
+                }
                 [$filePath, $mimeType] = $this->saveImageToStorage($imgData, $module, $recordId);
                 $imageInserts[] = [
-                    'module'     => $module,
-                    'record_id'  => $recordId,
-                    'file_path'  => $filePath,
-                    'mime_type'  => $mimeType,
+                    'module' => $module,
+                    'record_id' => $recordId,
+                    'file_path' => $filePath,
+                    'mime_type' => $mimeType,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
             }
-            if (!empty($imageInserts)) {
+            if (! empty($imageInserts)) {
                 DB::table('record_images')->insert($imageInserts);
             }
         }
@@ -306,15 +310,15 @@ class ModuleController extends Controller
             $rules[$field['name']] = $this->rulesForFieldType($field['type']);
         }
         if ($moduleConfig['has_images'] ?? false) {
-            $rules['base64_images']    = 'nullable|array';
-            $rules['base64_images.*']  = 'string';
-            $rules['replace_images']   = 'nullable|array';
+            $rules['base64_images'] = 'nullable|array';
+            $rules['base64_images.*'] = 'string';
+            $rules['replace_images'] = 'nullable|array';
             $rules['replace_images.*'] = 'string';
         }
 
         $payload = $request->validate($rules);
 
-        $newImages     = $payload['base64_images'] ?? [];
+        $newImages = $payload['base64_images'] ?? [];
         $replaceImages = $payload['replace_images'] ?? [];   // keyed by existing image id
         unset($payload['base64_images'], $payload['replace_images']);
 
@@ -324,28 +328,32 @@ class ModuleController extends Controller
             ->update($payload);
 
         // — Append new images ————————————————————————————
-        if (!empty($newImages)) {
+        if (! empty($newImages)) {
             $imageInserts = [];
             foreach ($newImages as $imgData) {
-                if (empty($imgData)) continue;
+                if (empty($imgData)) {
+                    continue;
+                }
                 [$filePath, $mimeType] = $this->saveImageToStorage($imgData, $module, $recordId);
                 $imageInserts[] = [
-                    'module'     => $module,
-                    'record_id'  => $recordId,
-                    'file_path'  => $filePath,
-                    'mime_type'  => $mimeType,
+                    'module' => $module,
+                    'record_id' => $recordId,
+                    'file_path' => $filePath,
+                    'mime_type' => $mimeType,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
             }
-            if (!empty($imageInserts)) {
+            if (! empty($imageInserts)) {
                 DB::table('record_images')->insert($imageInserts);
             }
         }
 
         // — Replace existing images ——————————————————————
         foreach ($replaceImages as $imageId => $imgData) {
-            if (empty($imgData)) continue;
+            if (empty($imgData)) {
+                continue;
+            }
 
             $existing = DB::table('record_images')
                 ->where('id', (int) $imageId)
@@ -353,7 +361,9 @@ class ModuleController extends Controller
                 ->where('record_id', $recordId)
                 ->first(['id', 'file_path']);
 
-            if (! $existing) continue;
+            if (! $existing) {
+                continue;
+            }
 
             // Delete old file from disk
             Storage::disk('local')->delete($existing->file_path);
@@ -364,8 +374,8 @@ class ModuleController extends Controller
             DB::table('record_images')
                 ->where('id', $existing->id)
                 ->update([
-                    'file_path'  => $newPath,
-                    'mime_type'  => $newMime,
+                    'file_path' => $newPath,
+                    'mime_type' => $newMime,
                     'updated_at' => now(),
                 ]);
         }
@@ -393,7 +403,7 @@ class ModuleController extends Controller
 
         // BinaryFileResponse: zero PHP memory — kernel streams the file directly
         return response()->file($absolutePath, [
-            'Content-Type'  => $img->mime_type ?? 'image/jpeg',
+            'Content-Type' => $img->mime_type ?? 'image/jpeg',
             // Immutable 1-year cache — file content never changes (new upload = new row + new file)
             'Cache-Control' => 'private, max-age=31536000, immutable',
         ]);
@@ -406,22 +416,22 @@ class ModuleController extends Controller
     private function saveImageToStorage(string $dataUri, string $module, int $recordId): array
     {
         if (preg_match('/^data:([^;]+);base64,(.+)$/s', $dataUri, $m)) {
-            $mimeType  = $m[1];
+            $mimeType = $m[1];
             $rawBinary = base64_decode($m[2], true);
         } else {
-            $mimeType  = 'image/jpeg';
+            $mimeType = 'image/jpeg';
             $rawBinary = base64_decode($dataUri, true);
         }
 
         $ext = match ($mimeType) {
-            'image/png'  => 'png',
-            'image/gif'  => 'gif',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
             'image/webp' => 'webp',
-            default      => 'jpg',
+            default => 'jpg',
         };
 
-        $filename = Str::uuid() . '.' . $ext;
-        $path     = "record-images/{$module}/{$recordId}/{$filename}";
+        $filename = Str::uuid().'.'.$ext;
+        $path = "record-images/{$module}/{$recordId}/{$filename}";
 
         // put() writes the binary string to disk (single allocation)
         Storage::disk('local')->put($path, $rawBinary);
@@ -483,17 +493,17 @@ class ModuleController extends Controller
             ->where('u_id', $moduleUser->u_id)
             ->orderByDesc('id');
 
-        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
+        if (! empty($filters['start_date']) && ! empty($filters['end_date'])) {
             $recordsQuery->whereBetween('date', [$filters['start_date'], $filters['end_date']]);
-        } elseif (!empty($filters['start_date'])) {
+        } elseif (! empty($filters['start_date'])) {
             $recordsQuery->where('date', '>=', $filters['start_date']);
-        } elseif (!empty($filters['end_date'])) {
+        } elseif (! empty($filters['end_date'])) {
             $recordsQuery->where('date', '<=', $filters['end_date']);
         }
 
         $records = $recordsQuery->get();
         $columns = $moduleConfig['table_columns'];
-        $filename = Str::slug($moduleConfig['record_title'] . '-' . $moduleUser->name) . '.csv';
+        $filename = Str::slug($moduleConfig['record_title'].'-'.$moduleUser->name).'.csv';
 
         return response()->streamDownload(function () use ($records, $columns) {
             $handle = fopen('php://output', 'w');
@@ -513,7 +523,7 @@ class ModuleController extends Controller
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 
@@ -536,22 +546,22 @@ class ModuleController extends Controller
 
         $validated = $request->validate([
             'start_date' => ['nullable', 'date'],
-            'end_date'   => ['nullable', 'date'],
-            'from_status'=> ['nullable', 'string', 'max:100'],
+            'end_date' => ['nullable', 'date'],
+            'from_status' => ['nullable', 'string', 'max:100'],
             'new_status' => ['required', 'string', 'max:100'],
         ]);
 
         $query = DB::table($moduleConfig['record_table'])->where('u_id', $moduleUser->u_id);
 
-        if (!empty($validated['start_date']) && !empty($validated['end_date'])) {
+        if (! empty($validated['start_date']) && ! empty($validated['end_date'])) {
             $query->whereBetween('date', [$validated['start_date'], $validated['end_date']]);
-        } elseif (!empty($validated['start_date'])) {
+        } elseif (! empty($validated['start_date'])) {
             $query->where('date', '>=', $validated['start_date']);
-        } elseif (!empty($validated['end_date'])) {
+        } elseif (! empty($validated['end_date'])) {
             $query->where('date', '<=', $validated['end_date']);
         }
 
-        if (!empty($validated['from_status'])) {
+        if (! empty($validated['from_status'])) {
             $query->where('status', $validated['from_status']);
         }
 

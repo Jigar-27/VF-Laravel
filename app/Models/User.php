@@ -11,7 +11,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $table = 'user';
+
     protected $primaryKey = 'u_id';
+
     public $timestamps = false;
 
     protected $fillable = [

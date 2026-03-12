@@ -12,17 +12,18 @@ class SearchController extends Controller
     {
         $query = $request->input('q');
         $isAjax = $request->ajax() || $request->wantsJson() || $request->header('X-Requested-With') === 'XMLHttpRequest';
-        
+
         if (empty($query)) {
             if ($isAjax) {
                 return response()->json([]);
             }
+
             return redirect()->route('varsha.dashboard');
         }
 
         $sessionRole = (int) $request->session()->get('varsha_role');
         $modules = config('varsha.modules', []);
-        
+
         $results = [];
 
         // 1. Search Users
@@ -35,7 +36,7 @@ class SearchController extends Controller
         foreach ($usersQuery as $user) {
             $userModule = null;
             $userModuleKey = null;
-            
+
             foreach ($modules as $key => $module) {
                 if ($module['role'] == $user->role) {
                     $userModule = $module;
@@ -46,18 +47,18 @@ class SearchController extends Controller
 
             if ($userModuleKey && (in_array($sessionRole, [1, 6]) || $sessionRole === (int) $userModule['role'])) {
                 $results[] = [
-                    'group' => 'Users (' . $userModule['label'] . ')',
+                    'group' => 'Users ('.$userModule['label'].')',
                     'type' => 'User',
                     'title' => $user->name,
                     'subtitle' => $user->mobile_no,
-                    'url' => route('varsha.modules.records', ['module' => $userModuleKey, 'userId' => $user->u_id])
+                    'url' => route('varsha.modules.records', ['module' => $userModuleKey, 'userId' => $user->u_id]),
                 ];
             }
         }
 
         // 2. Search specific module records if user has access
         foreach ($modules as $key => $module) {
-            if (!in_array($sessionRole, [1, 6]) && $sessionRole !== (int) $module['role']) {
+            if (! in_array($sessionRole, [1, 6]) && $sessionRole !== (int) $module['role']) {
                 continue;
             }
 
@@ -69,8 +70,8 @@ class SearchController extends Controller
             }
 
             $dbQuery = DB::table($module['record_table']);
-            
-            $dbQuery->where(function($q) use ($searchableFields, $query) {
+
+            $dbQuery->where(function ($q) use ($searchableFields, $query) {
                 foreach ($searchableFields as $index => $field) {
                     if ($index === 0) {
                         $q->where($field['name'], 'like', "%{$query}%");
@@ -79,7 +80,7 @@ class SearchController extends Controller
                     }
                 }
             });
-            
+
             // Join with user table to get the owner's name
             $records = $dbQuery
                 ->join('user', $module['record_table'].'.u_id', '=', 'user.u_id')
@@ -89,13 +90,13 @@ class SearchController extends Controller
 
             foreach ($records as $record) {
                 $firstSearchableField = reset($searchableFields)['name'];
-                
+
                 $results[] = [
-                    'group' => 'Records (' . $module['label'] . ')',
+                    'group' => 'Records ('.$module['label'].')',
                     'type' => 'Record',
                     'title' => (string) $record->{$firstSearchableField},
-                    'subtitle' => 'Owner: ' . $record->name,
-                    'url' => route('varsha.modules.records', ['module' => $key, 'userId' => $record->u_id])
+                    'subtitle' => 'Owner: '.$record->name,
+                    'url' => route('varsha.modules.records', ['module' => $key, 'userId' => $record->u_id]),
                 ];
             }
         }
@@ -106,7 +107,7 @@ class SearchController extends Controller
 
         return view('varsha.search-results', [
             'results' => collect($results)->groupBy('group'),
-            'query' => $query
+            'query' => $query,
         ]);
     }
 }

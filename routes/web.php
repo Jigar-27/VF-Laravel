@@ -44,11 +44,11 @@ Route::prefix('varsha')->name('varsha.')->group(function (): void {
         Route::delete('/{module}/users/{userId}/records/{recordId}', [ModuleController::class, 'deleteRecord'])
             ->middleware('varsha.role:1,6')
             ->name('modules.records.delete');
-        
+
         Route::post('/{module}/users/{userId}/records/bulk-update', [ModuleController::class, 'bulkUpdateStatus'])
             ->middleware('varsha.role:1,6')
             ->name('modules.records.bulkUpdate');
-        
+
         Route::delete('/{module}/users/{userId}/records/{recordId}/images/{imageId}', [ModuleController::class, 'deleteImage'])
             ->middleware('varsha.role:1,6')
             ->name('modules.records.images.delete');

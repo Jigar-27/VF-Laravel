@@ -27,17 +27,17 @@ class UserManagementController extends Controller
         $allowedRoles = $sessionRole === 1 ? ['2', '3', '4', '5', '6'] : ['2', '3', '4', '5'];
 
         $validated = $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'mobile_no' => ['required', 'string', 'max:15', Rule::unique('user', 'mobile_no')],
-            'password'  => ['required', 'string', 'min:3'],
-            'role'      => ['required', Rule::in($allowedRoles)],
+            'password' => ['required', 'string', 'min:3'],
+            'role' => ['required', Rule::in($allowedRoles)],
         ]);
 
         DB::table('user')->insert([
-            'name'      => $validated['name'],
+            'name' => $validated['name'],
             'mobile_no' => $validated['mobile_no'],
-            'password'  => $validated['password'],
-            'role'      => (string) $validated['role'],
+            'password' => $validated['password'],
+            'role' => (string) $validated['role'],
         ]);
 
         return redirect()->route('varsha.users.create')->with('status', 'User created successfully.');
