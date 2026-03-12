@@ -1,72 +1,107 @@
-name: Deploy to InfinityFree
+name: Project CI/CD Pipeline
 
 on:
   push:
-    branches:
-      - main  # Trigger on push to the main branch. Change to 'develop' if needed to match your current branch.
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  deploy:
+  lint-and-test:
+    name: Lint & Test
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2' # You can change this to 8.1 or 8.3 based on your Laravel app requirements
+          php-version: '8.2'
+          extensions: mbstring, bcmath, ctype, fileinfo, openssl, pdo, tokenizer, xml, sqlite3
+          coverage: none
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Check Code Style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Run Security Audit
+        run: composer audit
+
+      - name: Run Tests
+        run: php artisan test
+
+  build-and-deploy:
+    name: Build & Deploy
+    needs: lint-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
           extensions: mbstring, bcmath, ctype, fileinfo, openssl, pdo, tokenizer, xml
           coverage: none
 
-      - name: Install Composer Dependencies
+      - name: Install Production Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
-      - name: Setup Node.js
+      - name: Build Assets (Vite)
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
+      
+      - run: npm ci
+      - run: npm run build
 
-      - name: Install NPM Dependencies and Build Assets
+      - name: Prepare Files for FTP
         run: |
-          npm ci
-          npm run build
+          # Remove files and directories that shouldn't be on production
+          rm -rf tests/
+          rm -rf .github/
+          rm -rf node_modules/
+          rm -f phpunit.xml
+          rm -f .env.example
+          rm -f README.md
+          # Remove .gitignore to allow vendor/ to be uploaded
+          rm -f .gitignore
 
-      - name: Remove .gitignore for FTP (Allows vendor/ to upload)
-        run: rm -f .gitignore
-
-      - name: Deploy via FTP
+      - name: Deploy to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
-          server-dir: /htdocs/ # InfinityFree web root folder
+          server-dir: /htdocs/
           exclude: |
             **/.git*
             **/.git*/**
-            **/node_modules/**
-            **/tests/**
-            .github/**
-            artisan
-            composer.json
-            composer.lock
-            package.json
-            package-lock.json
-            vite.config.js
-            postcss.config.js
             .env
-            .env.example
-            README.md
-            phpunit.xml
-            **/*.md
             storage/logs/**
             storage/framework/cache/**
             storage/framework/sessions/**
-            storage/framework/testing/**
             storage/framework/views/**
-            storage/app/**
             bootstrap/cache/**
+
