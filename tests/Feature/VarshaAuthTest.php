@@ -28,8 +28,8 @@ class VarshaAuthTest extends TestCase
         $this->seed();
 
         $response = $this->post('/varsha/login', [
-            'email' => 'jigarjoshi@gmail.com',
-            'password' => '123456',
+            'name' => 'jigar',
+            'password' => 'jj@99',
         ]);
 
         $response->assertRedirect('/varsha/dashboard');
