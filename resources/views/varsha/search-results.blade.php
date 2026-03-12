@@ -60,7 +60,7 @@
             <i class="bx bx-search fs-1 text-muted mb-3"></i>
             <h5>We couldn't find anything matching "{{ $query }}"</h5>
             <p class="text-muted">Try using different keywords or checking for typos.</p>
-            <a href="{{ route('varsha.dashboard') }}" class="btn btn-primary mt-3">Back to Home</a>
+            <a href="{{ route('dashboard') }}" class="btn btn-primary mt-3">Back to Home</a>
         </div>
     </div>
 @endif

@@ -20,7 +20,7 @@ class VarshaModuleAccessTest extends TestCase
             'varsha_name' => 'pavan',
         ]);
 
-        $response = $this->get('/varsha/employee/users');
+        $response = $this->get('/employee/users');
 
         $response->assertStatus(200);
     }
@@ -36,7 +36,7 @@ class VarshaModuleAccessTest extends TestCase
             'varsha_name' => 'pavan',
         ]);
 
-        $response = $this->get('/varsha/customer/users');
+        $response = $this->get('/customer/users');
 
         $response->assertStatus(403);
     }

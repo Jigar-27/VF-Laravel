@@ -28,7 +28,7 @@
     <div class="layout-container">
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
             <div class="app-brand demo">
-                <a href="{{ route('varsha.dashboard') }}" class="app-brand-link">
+                <a href="{{ route('dashboard') }}" class="app-brand-link">
                     <span class="app-brand-text demo menu-text fw-bold">Varsha Fashion</span>
                 </a>
                 <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block">
@@ -38,8 +38,8 @@
             <div class="menu-inner-shadow"></div>
             <ul class="menu-inner py-1">
                 @if (in_array($sessionRole, [1, 6]))
-                    <li class="menu-item {{ request()->routeIs('varsha.dashboard') ? 'active' : '' }}">
-                        <a href="{{ route('varsha.dashboard') }}" class="menu-link">
+                    <li class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <a href="{{ route('dashboard') }}" class="menu-link">
                             <i class="menu-icon tf-icons bx bx-home-smile"></i>
                             <div>Dashboard</div>
                         </a>
@@ -47,8 +47,8 @@
                 @endif
 
                 @if (in_array($sessionRole, [1, 6]))
-                    <li class="menu-item {{ request()->routeIs('varsha.users.create') ? 'active' : '' }}">
-                        <a href="{{ route('varsha.users.create') }}" class="menu-link">
+                    <li class="menu-item {{ request()->routeIs('users.create') ? 'active' : '' }}">
+                        <a href="{{ route('users.create') }}" class="menu-link">
                             <i class="menu-icon tf-icons bx bx-user-plus"></i>
                             <div>Add User</div>
                         </a>
@@ -57,8 +57,8 @@
 
                 @foreach ($modules as $key => $module)
                     @if (in_array($sessionRole, [1, 6]) || $sessionRole === (int) $module['role'])
-                        <li class="menu-item {{ request()->routeIs('varsha.modules.*') && request()->route('module') === $key ? 'active' : '' }}">
-                            <a href="{{ route('varsha.modules.users', ['module' => $key]) }}" class="menu-link">
+                        <li class="menu-item {{ request()->routeIs('modules.*') && request()->route('module') === $key ? 'active' : '' }}">
+                            <a href="{{ route('modules.users', ['module' => $key]) }}" class="menu-link">
                                 <i class="menu-icon tf-icons bx {{ $module['icon'] ?? 'bx-table' }}"></i>
                                 <div>{{ $module['label'] }}</div>
                             </a>
@@ -78,7 +78,7 @@
                 <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
                     <!-- Search -->
                     <div class="navbar-nav align-items-center position-relative w-100 me-4">
-                        <form action="{{ route('varsha.search') }}" method="GET" class="nav-item d-flex align-items-center w-100 mb-0">
+                        <form action="{{ route('search') }}" method="GET" class="nav-item d-flex align-items-center w-100 mb-0">
                             <i class="bx bx-search fs-4 lh-0"></i>
                             <input type="text" name="q" id="globalSearchInput" class="form-control border-0 shadow-none ps-1 ps-sm-2 w-100" placeholder="Search entire app... (Press /)" aria-label="Search..." autocomplete="off" value="{{ request('q') }}" />
                         </form>
@@ -103,7 +103,7 @@
                             <span class="badge bg-label-primary">{{ session('varsha_name') }}</span>
                         </li>
                         <li class="nav-item">
-                            <form method="POST" action="{{ route('varsha.logout') }}">
+                            <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
                             </form>
@@ -205,7 +205,7 @@
             }
 
             searchTimeout = setTimeout(() => {
-                fetch(`{{ route('varsha.search') }}?q=${encodeURIComponent(query)}`)
+                fetch(`{{ route('search') }}?q=${encodeURIComponent(query)}`)
                     .then(response => response.json())
                     .then(data => {
                         searchResults.innerHTML = '';

@@ -11,7 +11,7 @@ class VarshaAuthMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->session()->get('varsha_logged_in')) {
-            return redirect()->route('varsha.login');
+            return redirect()->route('login');
         }
 
         return $next($request);

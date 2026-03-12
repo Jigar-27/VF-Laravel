@@ -17,7 +17,7 @@
                     </div>
                 </div>
                 
-                <form method="GET" action="{{ route('varsha.dashboard') }}" class="d-flex align-items-center gap-3">
+                <form method="GET" action="{{ route('dashboard') }}" class="d-flex align-items-center gap-3">
                     <div class="d-flex align-items-center gap-2">
                         <label class="form-label mb-0 small text-nowrap" for="fixed_period">Period:</label>
                         <select name="period" id="fixed_period" class="form-select form-select-sm border-0 shadow-none bg-label-primary" style="width: auto;" onchange="this.form.submit()">
@@ -40,7 +40,7 @@
                     @endif
 
                     @if (!empty($filters['period']) || !empty($filters['start_date']))
-                        <a href="{{ route('varsha.dashboard') }}" class="btn btn-sm btn-icon btn-label-secondary shadow-none" title="Clear Filters">
+                        <a href="{{ route('dashboard') }}" class="btn btn-sm btn-icon btn-label-secondary shadow-none" title="Clear Filters">
                             <i class="bx bx-rotate-left"></i>
                         </a>
                     @endif
@@ -179,7 +179,7 @@
                     <h4 class="card-title mb-1 {{ $conf['text'] }}">{{ $recordCounts[$key] ?? 0 }}</h4>
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <small class="text-muted">Total records</small>
-                        <a href="{{ route('varsha.modules.users', ['module' => $key]) }}" class="btn btn-xs {{ $conf['btn'] }}">Open</a>
+                        <a href="{{ route('modules.users', ['module' => $key]) }}" class="btn btn-xs {{ $conf['btn'] }}">Open</a>
                     </div>
                 </div>
             </div>

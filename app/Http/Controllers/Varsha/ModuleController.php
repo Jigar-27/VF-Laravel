@@ -46,7 +46,7 @@ class ModuleController extends Controller
         });
 
         return redirect()
-            ->route('varsha.modules.users', ['module' => $module])
+            ->route('modules.users', ['module' => $module])
             ->with('status', 'User deleted successfully.');
     }
 
@@ -66,7 +66,7 @@ class ModuleController extends Controller
             ->update(['password' => $validated['password']]);
 
         return redirect()
-            ->route('varsha.modules.users', ['module' => $module])
+            ->route('modules.users', ['module' => $module])
             ->with('status', "Password for {$user->name} updated successfully.");
     }
 
@@ -237,7 +237,7 @@ class ModuleController extends Controller
         }
 
         return redirect()
-            ->route('varsha.modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
+            ->route('modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
             ->with('status', Str::headline($module).' record added successfully.');
     }
 
@@ -271,7 +271,7 @@ class ModuleController extends Controller
             ->delete();
 
         return redirect()
-            ->route('varsha.modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
+            ->route('modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
             ->with('status', 'Record deleted successfully.');
     }
 
@@ -294,7 +294,7 @@ class ModuleController extends Controller
         }
 
         return redirect()
-            ->route('varsha.modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
+            ->route('modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
             ->with('status', 'Image deleted successfully.');
     }
 
@@ -381,7 +381,7 @@ class ModuleController extends Controller
         }
 
         return redirect()
-            ->route('varsha.modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
+            ->route('modules.records', ['module' => $module, 'userId' => $moduleUser->u_id])
             ->with('status', 'Record updated successfully.');
     }
 
@@ -568,7 +568,7 @@ class ModuleController extends Controller
         $updatedCount = $query->update(['status' => $validated['new_status']]);
 
         return redirect()
-            ->route('varsha.modules.records', ['module' => $module, 'userId' => $userId])
+            ->route('modules.records', ['module' => $module, 'userId' => $userId])
             ->with('status', "Successfully updated {$updatedCount} records to {$validated['new_status']}.");
     }
 

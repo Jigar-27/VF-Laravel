@@ -40,6 +40,6 @@ class UserManagementController extends Controller
             'role' => (string) $validated['role'],
         ]);
 
-        return redirect()->route('varsha.users.create')->with('status', 'User created successfully.');
+        return redirect()->route('users.create')->with('status', 'User created successfully.');
     }
 }

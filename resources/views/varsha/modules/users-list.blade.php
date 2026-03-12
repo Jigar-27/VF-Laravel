@@ -31,14 +31,14 @@
                                 </a>
                             </td>
                             <td class="d-flex gap-2">
-                                <a class="btn btn-sm btn-primary" href="{{ route('varsha.modules.records', ['module' => $moduleKey, 'userId' => $user->u_id]) }}">View / Add</a>
+                                <a class="btn btn-sm btn-primary" href="{{ route('modules.records', ['module' => $moduleKey, 'userId' => $user->u_id]) }}">View / Add</a>
 
                                 @if ($isAdmin)
                                     <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#changePasswordModal{{ $user->u_id }}">
                                         Change Password
                                     </button>
 
-                                    <form method="POST" action="{{ route('varsha.modules.users.delete', ['module' => $moduleKey, 'userId' => $user->u_id]) }}" onsubmit="return confirm('Delete this user and all related records?');" class="d-inline">
+                                    <form method="POST" action="{{ route('modules.users.delete', ['module' => $moduleKey, 'userId' => $user->u_id]) }}" onsubmit="return confirm('Delete this user and all related records?');" class="d-inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
@@ -52,7 +52,7 @@
                                                     <h5 class="modal-title" id="modalCenterTitle">Change Password for {{ $user->name }}</h5>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
-                                                <form method="POST" action="{{ route('varsha.modules.users.password', ['module' => $moduleKey, 'userId' => $user->u_id]) }}">
+                                                <form method="POST" action="{{ route('modules.users.password', ['module' => $moduleKey, 'userId' => $user->u_id]) }}">
                                                     @csrf
                                                     @method('PUT')
                                                     <div class="modal-body text-start">

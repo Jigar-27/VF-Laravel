@@ -18,7 +18,7 @@ class SearchController extends Controller
                 return response()->json([]);
             }
 
-            return redirect()->route('varsha.dashboard');
+            return redirect()->route('dashboard');
         }
 
         $sessionRole = (int) $request->session()->get('varsha_role');
@@ -51,7 +51,7 @@ class SearchController extends Controller
                     'type' => 'User',
                     'title' => $user->name,
                     'subtitle' => $user->mobile_no,
-                    'url' => route('varsha.modules.records', ['module' => $userModuleKey, 'userId' => $user->u_id]),
+                    'url' => route('modules.records', ['module' => $userModuleKey, 'userId' => $user->u_id]),
                 ];
             }
         }
@@ -96,7 +96,7 @@ class SearchController extends Controller
                     'type' => 'Record',
                     'title' => (string) $record->{$firstSearchableField},
                     'subtitle' => 'Owner: '.$record->name,
-                    'url' => route('varsha.modules.records', ['module' => $key, 'userId' => $record->u_id]),
+                    'url' => route('modules.records', ['module' => $key, 'userId' => $record->u_id]),
                 ];
             }
         }

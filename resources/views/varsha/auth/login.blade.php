@@ -25,7 +25,7 @@
                         </div>
                     @endif
 
-                    <form class="mb-6" method="POST" action="{{ route('varsha.login.submit') }}">
+                    <form class="mb-6" method="POST" action="{{ route('login.submit') }}">
                         @csrf
                         <div class="mb-6">
                             <label for="name" class="form-label">Name</label>

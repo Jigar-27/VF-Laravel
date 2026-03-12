@@ -44,7 +44,7 @@
                 @endif
             </div>
             <div class="card-body">
-                <form id="recordsActionForm" method="GET" action="{{ route('varsha.modules.records', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}" class="row g-3 align-items-end mb-4">
+                <form id="recordsActionForm" method="GET" action="{{ route('modules.records', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}" class="row g-3 align-items-end mb-4">
                     <div class="col-md-3">
                         <label class="form-label" for="start_date">Start Date</label>
                         <input type="date" class="form-control" name="start_date" id="start_date" value="{{ $filters['start_date'] ?? '' }}">
@@ -84,11 +84,11 @@
                             <button type="submit" id="bulkSubmitBtn" class="btn btn-warning d-none">Apply Bulk Change</button>
                             <button type="button" id="cancelBulkBtn" class="btn btn-outline-secondary d-none">Cancel</button>
                         @endif
-                        <a href="{{ route('varsha.modules.records', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}" id="resetBtn" class="btn btn-outline-secondary">Reset</a>
-                        <a href="{{ route('varsha.modules.records.export', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'start_date' => $filters['start_date'] ?? '', 'end_date' => $filters['end_date'] ?? '', 'status' => $filters['status'] ?? '']) }}" id="exportBtn" class="btn btn-outline-success">
+                        <a href="{{ route('modules.records', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}" id="resetBtn" class="btn btn-outline-secondary">Reset</a>
+                        <a href="{{ route('modules.records.export', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'start_date' => $filters['start_date'] ?? '', 'end_date' => $filters['end_date'] ?? '', 'status' => $filters['status'] ?? '']) }}" id="exportBtn" class="btn btn-outline-success">
                             <i class="bx bx-download me-1"></i>CSV
                         </a>
-                        <a href="{{ route('varsha.modules.records.print', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'start_date' => $filters['start_date'] ?? '', 'end_date' => $filters['end_date'] ?? '', 'status' => $filters['status'] ?? '']) }}" target="_blank" id="printBtn" class="btn btn-outline-danger">
+                        <a href="{{ route('modules.records.print', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'start_date' => $filters['start_date'] ?? '', 'end_date' => $filters['end_date'] ?? '', 'status' => $filters['status'] ?? '']) }}" target="_blank" id="printBtn" class="btn btn-outline-danger">
                             <i class="bx bx-printer me-1"></i>PDF
                         </a>
                     </div>
@@ -114,7 +114,7 @@
                             bulkToggleBtn.addEventListener('click', function() {
                                 // Switch to Bulk Mode
                                 form.method = 'POST';
-                                form.action = "{{ route('varsha.modules.records.bulkUpdate', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}";
+                                form.action = "{{ route('modules.records.bulkUpdate', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}";
                                 
                                 bulkToggleBtn.classList.add('d-none');
                                 filterBtn.classList.add('d-none');
@@ -136,7 +136,7 @@
                             cancelBulkBtn.addEventListener('click', function() {
                                 // Revert to Filter Mode
                                 form.method = 'GET';
-                                form.action = "{{ route('varsha.modules.records', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}";
+                                form.action = "{{ route('modules.records', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}";
                                 
                                 bulkToggleBtn.classList.remove('d-none');
                                 filterBtn.classList.remove('d-none');
@@ -165,7 +165,7 @@
                 </script>
 
                 @if ($isAdmin)
-                    <form method="POST" action="{{ route('varsha.modules.records.store', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}" class="row g-3 mb-4">
+                    <form method="POST" action="{{ route('modules.records.store', ['module' => $moduleKey, 'userId' => $moduleUser->u_id]) }}" class="row g-3 mb-4">
                         @csrf
                         @foreach ($moduleConfig['fields'] as $field)
                             @if ($field['name'] === 'status') @continue @endif
@@ -228,14 +228,14 @@
                                                 <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#moreModal{{ $record->id }}">
                                                     More
                                                 </button>
-                                                <a href="{{ route('varsha.modules.records.pdf', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}" class="btn btn-sm btn-outline-secondary">
+                                                <a href="{{ route('modules.records.pdf', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}" class="btn btn-sm btn-outline-secondary">
                                                     Receipt
                                                 </a>
                                                 @if ($isAdmin)
                                                     <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ $record->id }}">
                                                         Edit
                                                     </button>
-                                                    <form method="POST" action="{{ route('varsha.modules.records.delete', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}" onsubmit="return confirm('Delete this record?');">
+                                                    <form method="POST" action="{{ route('modules.records.delete', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}" onsubmit="return confirm('Delete this record?');">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
@@ -270,7 +270,7 @@
                                                                     <div class="d-flex flex-wrap gap-3">
                                                                         @foreach ($record->images as $img)
                                                                             <div class="position-relative border p-1 rounded bg-lighter shadow-sm gallery-item">
-                                                                                @php $serveUrl = route('varsha.modules.records.images.serve', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id, 'imageId' => $img->id]) . '?v=' . strtotime($img->updated_at); @endphp
+                                                                                @php $serveUrl = route('modules.records.images.serve', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id, 'imageId' => $img->id]) . '?v=' . strtotime($img->updated_at); @endphp
                                                                                 <a href="{{ $serveUrl }}" class="glightbox" data-gallery="gallery-{{ $record->id }}">
                                                                                     <img src="{{ $serveUrl }}" class="rounded" style="height: 120px; width: 120px; object-fit: cover;" alt="Image">
                                                                                     <div class="gallery-overlay"><i class="bx bx-zoom-in text-white"></i></div>
@@ -302,7 +302,7 @@
                                                                 <h5 class="modal-title" id="modalCenterTitle">Edit {{ $moduleConfig['record_title'] }} (#{{ $record->id }})</h5>
                                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                             </div>
-                                                            <form method="POST" action="{{ route('varsha.modules.records.update', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}">
+                                                            <form method="POST" action="{{ route('modules.records.update', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id]) }}">
                                                                 @csrf
                                                                 @method('PUT')
                                                                 <div class="modal-body">
@@ -341,7 +341,7 @@
                                                                                     <div class="d-flex flex-wrap gap-2">
                                                                                         @foreach ($record->images as $img)
                                                                             <div class="position-relative border p-1 rounded d-flex flex-column align-items-center bg-lighter" style="width:100px;">
-                                                                                @php $serveUrl = route('varsha.modules.records.images.serve', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id, 'imageId' => $img->id]) . '?v=' . strtotime($img->updated_at); @endphp
+                                                                                @php $serveUrl = route('modules.records.images.serve', ['module' => $moduleKey, 'userId' => $moduleUser->u_id, 'recordId' => $record->id, 'imageId' => $img->id]) . '?v=' . strtotime($img->updated_at); @endphp
                                                                                 <img id="thumb_{{ $img->id }}" src="{{ $serveUrl }}" class="rounded mb-1" style="max-height: 80px; width:100%; object-fit: cover;" alt="Image">
                                                                                 {{-- Hidden file input for this specific image's replacement --}}
                                                                                 <input type="file"
@@ -469,7 +469,7 @@
 
         const form   = document.createElement('form');
         form.method  = 'POST';
-        form.action  = `/varsha/{{ $moduleKey }}/users/{{ $moduleUser->u_id }}/records/${recordId}/images/${imageId}`;
+        form.action  = `/{{ $moduleKey }}/users/{{ $moduleUser->u_id }}/records/${recordId}/images/${imageId}`;
 
         const csrf   = document.createElement('input');
         csrf.type    = 'hidden';

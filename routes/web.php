@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Route;
 Route::pattern('module', 'employee|customer|partner|supplier');
 
 Route::get('/', function () {
-    return redirect()->route('varsha.login');
+    return redirect()->route('login');
 });
 
-Route::prefix('varsha')->name('varsha.')->group(function (): void {
+Route::group([], function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 

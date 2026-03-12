@@ -13,7 +13,7 @@ class AuthController extends Controller
     public function showLogin(Request $request): View|RedirectResponse
     {
         if ($request->session()->get('varsha_logged_in')) {
-            return redirect()->route('varsha.dashboard');
+            return redirect()->route('dashboard');
         }
 
         return view('varsha.auth.login');
@@ -45,7 +45,7 @@ class AuthController extends Controller
             'varsha_name' => $user->name,
         ]);
 
-        return redirect()->intended(route('varsha.dashboard'));
+        return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -60,6 +60,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('varsha.login');
+        return redirect()->route('login');
     }
 }

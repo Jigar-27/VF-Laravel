@@ -19,7 +19,7 @@ class DashboardController extends Controller
             $modules = config('varsha.modules', []);
             foreach ($modules as $key => $module) {
                 if ((int) $module['role'] === $role) {
-                    return redirect()->route('varsha.modules.records', ['module' => $key, 'userId' => $userId]);
+                    return redirect()->route('modules.records', ['module' => $key, 'userId' => $userId]);
                 }
             }
         }

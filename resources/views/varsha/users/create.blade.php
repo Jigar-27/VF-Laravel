@@ -8,7 +8,7 @@
         <div class="card mb-4">
             <h5 class="card-header">Add User</h5>
             <div class="card-body">
-                <form method="POST" action="{{ route('varsha.users.store') }}">
+                <form method="POST" action="{{ route('users.store') }}">
                     @csrf
                     <div class="mb-4">
                         <label class="form-label" for="name">Name</label>
