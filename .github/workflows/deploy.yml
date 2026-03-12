@@ -44,6 +44,8 @@ jobs:
         run: composer audit
 
       - name: Run Tests
+        env:
+          APP_KEY: base64:tOunpB5yvXQW8uY6fS6dVvV+QY8mSInoF6rX8I6oR+w=
         run: php artisan test
 
   build-and-deploy:
