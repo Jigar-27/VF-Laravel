@@ -3,6 +3,7 @@
 use App\Http\Controllers\Varsha\AuthController;
 use App\Http\Controllers\Varsha\DashboardController;
 use App\Http\Controllers\Varsha\ModuleController;
+use App\Http\Controllers\Varsha\SearchController;
 use App\Http\Controllers\Varsha\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +20,7 @@ Route::prefix('varsha')->name('varsha.')->group(function (): void {
     Route::middleware('varsha.auth')->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::get('/search', [\App\Http\Controllers\Varsha\SearchController::class, 'search'])->name('search');
+        Route::get('/search', [SearchController::class, 'search'])->name('search');
 
         Route::get('/users/create', [UserManagementController::class, 'create'])
             ->middleware('varsha.role:1,6')
